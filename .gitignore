@@ -1,0 +1,23 @@
+# UE4SS / game dumps
+UE4SS.log
+*.dmp
+ObjectDump*.txt
+UHTHeaderDump/
+CXXHeaderDump/
+
+# Unreal (phase 2 asset project)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+.vs/
+
+# Build output
+dist/
+*.zip
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
