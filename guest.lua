@@ -19,7 +19,19 @@ local function find_cat()
   return nil
 end
 
-function M.forget() cat, failed, was_on = nil, {}, {} end
+function M.forget()
+  cat, failed, was_on = nil, {}, {}
+  look.forget()
+end
+
+-- Moves the legs while the host moves the cat. Called many times per second.
+local last = nil
+function M.tick()
+  if not cat or not DCT.valid(cat) then last = nil; return end
+  local l = cat:K2_GetActorLocation()
+  if last then look.walk(math.sqrt((l.X - last.X) ^ 2 + (l.Y - last.Y) ^ 2)) end
+  last = { X = l.X, Y = l.Y }
+end
 
 function M.is(other)
   return cat ~= nil and DCT.valid(cat) and DCT.valid(other) and other:GetAddress() == cat:GetAddress()

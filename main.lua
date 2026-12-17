@@ -105,7 +105,8 @@ end)
 
 local moved_at = nil
 every(33, "walking", function()
-  if not brain or not brain.here then moved_at = nil; return end
+  if not brain then guest.tick(); return end
+  if not brain.here then moved_at = nil; return end
   local gs = DCT.game_state()
   if not gs then return end
   local now = gs:GetServerWorldTimeSeconds()

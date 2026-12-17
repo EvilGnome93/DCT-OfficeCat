@@ -68,7 +68,10 @@ end
 function M.alive() return actor ~= nil and DCT.valid(actor) end
 
 -- The world is gone and the cat with it: touch nothing.
-function M.forget() actor, route, face, hop = nil, nil, nil, nil end
+function M.forget()
+  actor, route, face, hop = nil, nil, nil, nil
+  look.forget()
+end
 
 function M.leave()
   look.clear()
@@ -106,6 +109,7 @@ function M.hunt()
 end
 
 M.can_strike = racks.can_strike
+M.is_off = racks.is_off
 
 function M.strike(rack)
   M.hop()
@@ -118,9 +122,10 @@ end
 
 -- Moves the cat. Called many times per second, dt in seconds.
 function M.tick(dt)
-  if not route and not hop and not face then return end
   if not M.alive() then return end
+  if not route and not hop and not face then look.walk(0); return end
   local left = speed * dt
+  look.walk(route and left or 0)
   while route and left > 0 do
     local to = route[1]
     local d = distance(pos, to)

@@ -11,7 +11,7 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 * The cat shows up on its own at random times
 * While it is restless, it walks to a random running rack and switches it off
 * Pet the cat (interact key) to calm it down for a while
-* On-screen messages when the cat strikes or gets petted
+* On-screen messages when the cat strikes or gets petted, and a reminder while the rack is still off
 * Built for co-op, but not tested yet: the host runs the cat, everyone should see the same cat, and anyone should be able to pet it. Every player needs the mod
 * Settings for how often it shows up, how often it makes mischief, how long petting helps, and an on/off switch
 

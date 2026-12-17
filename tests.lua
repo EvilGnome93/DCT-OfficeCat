@@ -5,7 +5,7 @@ local settings = require("settings")
 local function setup(changes)
   local cfg = { spawn_minutes = 5, spawn_chance = 100, visit_minutes = 0, mischief_minutes = 6, pet_minutes = 10, max_per_hour = 6 }
   for k, v in pairs(changes or {}) do cfg[k] = v end
-  local w = { said = {}, struck = 0, walking = false, alive = false, racks = 1 }
+  local w = { said = {}, struck = 0, walking = false, alive = false, racks = 1, off = false }
   local body = {
     appear = function() w.alive = w.racks > 0; return w.alive end,
     alive = function() return w.alive end,
@@ -15,7 +15,8 @@ local function setup(changes)
     hunt = function() if w.racks > 0 then w.walking = true; return "rack" end end,
     can_strike = function() return w.racks > 0 end,
     arrived = function() return not w.walking end,
-    strike = function() w.struck = w.struck + 1; return "Rack 01" end,
+    strike = function() w.struck = w.struck + 1; w.off = true; return "Rack 01" end,
+    is_off = function() return w.off end,
   }
   local brain = Brain.new(cfg, body, function(key) w.said[key] = (w.said[key] or 0) + 1 end, function() return 0.5 end)
   -- Lets seconds pass. arrive: the cat reaches its rack within a second.
@@ -78,6 +79,17 @@ DCT.test("the cat gives up when the rack is gone or too far", function(check)
   w.run(301); brain:hunt_now(); w.racks = 0; w.run(1)
   check.equal(brain.prey, nil, "rack gone")
   w.racks = 1; brain:hunt_now(); w.run(91); check.equal(w.struck, 0, "never arrived")
+end)
+
+DCT.test("a rack that stays off is mentioned again, three times at most", function(check)
+  local brain, w = setup({ max_per_hour = 1 })
+  w.run(301, true); brain:hunt_now(); w.run(2, true)
+  check.equal(w.struck, 1, "switched off"); check.equal(w.said.still_off, nil, "not at once")
+  w.run(61, true); check.equal(w.said.still_off, 1, "after a minute")
+  w.run(1000, true); check.equal(w.said.still_off, 3, "three at most")
+  brain, w = setup({ max_per_hour = 1 })
+  w.run(301, true); brain:hunt_now(); w.run(2, true); w.off = false; w.run(1000, true)
+  check.equal(w.said.still_off, nil, "switched on in time")
 end)
 
 DCT.test("time standing still changes nothing", function(check)
