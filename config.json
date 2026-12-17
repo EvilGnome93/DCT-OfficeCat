@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "language": "auto",
+  "spawn_minutes": 5,
+  "spawn_chance": 40,
+  "visit_minutes": 20,
+  "mischief_minutes": 6,
+  "pet_minutes": 10,
+  "max_per_hour": 6
+}

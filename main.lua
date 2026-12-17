@@ -1,0 +1,129 @@
+-- Office Cat: a cat that steps on the power buttons of your racks, unless you pet it.
+--
+-- settings.lua  config.json            brain.lua  what the cat wants (no game objects)
+-- texts.lua     messages, en and nl    body.lua   walking and mischief, on the host
+-- racks.lua     the racks              look.lua   what the cat looks like
+-- nav.lua       ways across the floor  guest.lua  co-op guests
+local settings = require("settings")
+local texts = require("texts")
+local Brain = require("brain")
+local body = require("body")
+local guest = require("guest")
+
+local cfg = settings.read()
+texts.language = cfg.language
+
+local brain = nil            -- only on the host
+local petted = false         -- set by the hooks, handled by the timer
+local pet_at = -10
+
+local function read_settings()
+  cfg = settings.read()
+  texts.language = cfg.language
+  if brain then brain.cfg = cfg end
+end
+
+-- "host" or "guest" and the game state, or nil without a game. While a guest is joining, the ModKit may still say
+-- "host", so the game state is asked too.
+local function role()
+  if not DCT.world() then return nil end
+  local gs = DCT.game_state()
+  if not gs then return nil end
+  local ok, host = pcall(function() return gs:HasAuthority() end)
+  if not ok then return nil end
+  return host and DCT.has_authority() and "host" or "guest", gs
+end
+
+local function forget()
+  brain, petted = nil, false
+  body.forget()
+  guest.forget()
+end
+
+-- Petting ------------------------------------------------------------------------
+-- A press of E on this PC ends in HandleInteractionCompleted; a guest's press reaches the host as Server_Interact.
+-- Both can come for one press, so they only set a flag. The work is done in the timer: hooks run in the middle of the
+-- player's key press, where little should happen (UE4SS issue 1445).
+local function on_interact(_, target)
+  local t = target:get()
+  if body.is(t) or guest.is(t) then petted = true end
+end
+DCT.hook("/Script/AITycoon.DCTCharacter:HandleInteractionCompleted", on_interact)
+DCT.hook("/Script/InteractionSystem.InteractionComponent:Server_Interact", on_interact)
+
+local function handle_petting()
+  if not petted then return end
+  petted = false
+  if os.clock() - pet_at < 1 then return end
+  pet_at = os.clock()
+  if brain then
+    if brain:please(cfg.pet_minutes) then body.hop(); texts.say("petted") end
+  else
+    texts.say("petted")      -- a guest: the host does the rest
+  end
+end
+
+-- Timers --------------------------------------------------------------------------
+-- An error is logged once per timer and does not stop the cat.
+local function every(ms, name, fn)
+  local last
+  DCT.every(ms, function()
+    local ok, e = pcall(fn)
+    if not ok and tostring(e) ~= last then last = tostring(e); DCT.warn("%s: %s", name, last) end
+  end)
+end
+
+local clock, rounds = nil, 0
+every(500, "cat", function()
+  local who, gs = role()
+  if not who then
+    if brain then forget() end
+    clock = nil
+    return
+  end
+  if who == "guest" then
+    if brain then forget() end
+    handle_petting()
+    rounds = rounds + 1
+    if rounds % 6 == 0 then guest.look_for_cat() end
+    guest.watch_racks()
+    return
+  end
+  if not brain then brain = Brain.new(cfg, body, texts.say) end
+  handle_petting()
+  -- Game time: it stands still while the game is paused. The company's time can be stopped too.
+  local now = gs:GetServerWorldTimeSeconds()
+  local dt = clock and now - clock or 0
+  clock = now
+  if not cfg.enabled then
+    if brain.here then brain:go_away(true) end
+    return
+  end
+  if gs:IsTimeStopped() then return end
+  brain:update(math.max(0, math.min(dt, 2)))
+end)
+
+local moved_at = nil
+every(33, "walking", function()
+  if not brain or not brain.here then moved_at = nil; return end
+  local gs = DCT.game_state()
+  if not gs then return end
+  local now = gs:GetServerWorldTimeSeconds()
+  local dt = moved_at and now - moved_at or 0
+  moved_at = now
+  if dt > 0 then body.tick(math.min(dt, 0.2)) end
+end)
+
+DCT.on("map_loaded", forget)
+DCT.on("game_ready", read_settings)
+DCT.on("data_reloaded", read_settings)      -- Ctrl+F7
+
+-- For testing through the ModKit's MCP bridge.
+DCT.export({
+  brain = function() return brain end,
+  body = body,
+  come = function() return brain and brain:come() end,
+  hunt = function() return brain and brain.here and brain:hunt_now() end,
+})
+require("tests")
+DCT.log("Office Cat %s loaded", tostring(DCT.mod.version))

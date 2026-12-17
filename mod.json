@@ -1,0 +1,40 @@
+{
+  "id": "OfficeCat",
+  "name": "Office Cat",
+  "version": "0.1.0",
+  "author": "EvilGnome93",
+  "description": "A cat wanders into your datacenter and steps on power buttons. Pet it to keep it calm. Co-op is not tested yet (every player needs this mod).",
+  "descriptions": {
+    "nl": "Een kat wandelt je datacenter binnen en stapt op aan/uit-knoppen. Aai hem om hem rustig te houden. Co-op is nog niet getest (elke speler heeft deze mod nodig)."
+  },
+  "min_modkit": "0.8.4",
+  "multiplayer": "any",
+  "settings": [
+    { "key": "enabled", "type": "bool", "default": true,
+      "label": { "en": "Cat on", "nl": "Kat aan" },
+      "help": { "en": "In co-op the host's settings count.", "nl": "In co-op tellen de instellingen van de host." } },
+    { "key": "language", "type": "choice", "default": "auto",
+      "label": { "en": "Language", "nl": "Taal" },
+      "options": [
+        { "value": "auto", "label": { "en": "Like the game", "nl": "Zoals het spel" } },
+        { "value": "en", "label": { "en": "English", "nl": "Engels" } },
+        { "value": "nl", "label": { "en": "Dutch", "nl": "Nederlands" } }
+      ] },
+    { "key": "spawn_minutes", "type": "number", "default": 5, "min": 1, "max": 120, "step": 1, "unit": "min",
+      "label": { "en": "Time between visits", "nl": "Tijd tussen bezoeken" },
+      "help": { "en": "While there is no cat, it may show up every time this many minutes have passed.",
+                "nl": "Als er geen kat is, kan hij telkens na dit aantal minuten opduiken." } },
+    { "key": "spawn_chance", "type": "number", "default": 40, "min": 0, "max": 100, "step": 5, "unit": "%",
+      "label": { "en": "Chance that it shows up", "nl": "Kans dat hij opduikt" } },
+    { "key": "visit_minutes", "type": "number", "default": 20, "min": 0, "max": 240, "step": 5, "unit": "min",
+      "label": { "en": "Length of a visit", "nl": "Duur van een bezoek" },
+      "help": { "en": "0: the cat stays.", "nl": "0: de kat blijft." } },
+    { "key": "mischief_minutes", "type": "number", "default": 6, "min": 1, "max": 120, "step": 1, "unit": "min",
+      "label": { "en": "Time between mischief", "nl": "Tijd tussen kattenkwaad" },
+      "help": { "en": "On average. The cat varies it by half.", "nl": "Gemiddeld. De kat varieert dit met de helft." } },
+    { "key": "pet_minutes", "type": "number", "default": 10, "min": 1, "max": 120, "step": 1, "unit": "min",
+      "label": { "en": "Calm after petting", "nl": "Rustig na aaien" } },
+    { "key": "max_per_hour", "type": "number", "default": 6, "min": 0, "max": 60, "step": 1,
+      "label": { "en": "Most racks switched off per hour", "nl": "Maximaal aantal racks uit per uur" } }
+  ]
+}

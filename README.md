@@ -2,18 +2,18 @@
 
 A cat has moved into your datacenter. It is cute. It is also a menace.
 
-Every now and then a cat wanders in, walks up to one of your machines and knocks it offline. You fix it the usual way, just like any other outage. Or you can try to keep it happy: walk up to the cat and pet it, and it will leave your racks alone for a while... until it gets bored again.
+Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
-> Status: **planning / phase 1**. Nothing playable yet.
+> Status: **phase 1, in testing**. Co-op is not tested yet. Back up your saves before trying the mod.
 
 ## Features (phase 1)
 
 * The cat shows up on its own at random times
-* While it is restless, it picks a random powered machine and causes an outage, using the game's own outage system
+* While it is restless, it walks to a random running rack and switches it off
 * Pet the cat (interact key) to calm it down for a while
 * On-screen messages when the cat strikes or gets petted
-* Co-op ready: the host runs the cat, everyone sees the same cat and the same outages, and anyone can pet it
-* Config file for spawn chance, mischief interval, pet cooldown and an on/off toggle
+* Built for co-op, but not tested yet: the host runs the cat, everyone should see the same cat, and anyone should be able to pet it. Every player needs the mod
+* Settings for how often it shows up, how often it makes mischief, how long petting helps, and an on/off switch
 
 In phase 1 the cat is a placeholder shape. A real (free, rigged and animated) cat model comes in phase 2.
 
@@ -21,20 +21,35 @@ In phase 1 the cat is a placeholder shape. A real (free, rigged and animated) ca
 
 | Phase | What |
 |-------|------|
-| 1 | Cat logic with a placeholder: spawning, outages, petting, co-op sync, config |
+| 1 | Cat logic with a placeholder: visits, switching racks off, petting, co-op sync, settings |
 | 2 | Real cat model with walk, sit and sleep animations (cooked .pak) |
 | 3 | Food and water bowls, maybe a cat bed, to keep the cat happy longer |
-| later | Nastier mischief as an option (chewed cables that need replacing) |
+| later | More mischief as an option: network outages, chewed cables that need replacing |
 
 ## Requirements
 
 * DataCenter Tycoon
 * [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0
-* DCT ModKit 0.5.4
+* DCT ModKit 0.8.4
 
 ## Install
 
-Not released yet.
+Not released yet. To try it, put this folder at `DataCenter Tycoon/DCTMods/OfficeCat` and restart the game.
+
+## Settings
+
+In `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's settings count.
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `enabled` | true | Turns the cat on or off |
+| `language` | auto | `auto` (like the game), `en` or `nl` |
+| `spawn_minutes` | 5 | While there is no cat, it may show up every time this many minutes have passed |
+| `spawn_chance` | 40 | Chance in percent that it does |
+| `visit_minutes` | 20 | How long it stays. 0: it does not leave |
+| `mischief_minutes` | 6 | Average time between switching racks off |
+| `pet_minutes` | 10 | How long the cat stays calm after petting |
+| `max_per_hour` | 6 | Most racks it switches off in an hour |
 
 ## Credits
 
