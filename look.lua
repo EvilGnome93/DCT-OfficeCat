@@ -1,68 +1,30 @@
--- How the cat looks: a placeholder made of basic shapes. Phase 2 swaps this file for a real model; nothing else in the
--- mod knows what the cat is made of.
+-- How the cat looks: draws cat_model.lua and lets pose.lua move it. Nothing else in the mod knows what the cat is made
+-- of, so a real skeletal model can take its place.
 --
--- The body is the actor that moves (and that the host sends to the other players). Everything else hangs on it and is
--- made by every PC itself.
+-- The actor that moves (and that the host sends to the other players) is a ball nobody sees: the game's look for things
+-- to use hits it. The cat hangs on it and is made by every PC itself.
 local texts = require("texts")
+local model = require("cat_model")
+local Pose = require("pose")
 
 local M = {}
 
 M.HEIGHT = 26                       -- cm from the floor to the middle of the body
 local GROUP = "cat"
-local SIZE = { 44, 20, 22 }
-local ORANGE, DARK, CREAM = { 0.85, 0.36, 0.05 }, { 0.4, 0.13, 0.02 }, { 0.9, 0.78, 0.6 }
-local PINK, GREEN, BLACK = { 0.85, 0.35, 0.35 }, { 0.25, 0.65, 0.1 }, { 0.01, 0.01, 0.01 }
+local BALL = 0.4                    -- size of the ball, 1 = a metre. The same in every direction, or the cat gets bent.
 local SPHERE = "/Engine/BasicShapes/Sphere.Sphere"
 local PAINT = "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+local MESH = "/Script/ProceduralMeshComponent.ProceduralMeshComponent"
 local INTERACTABLE = "/Script/InteractionSystem.InteractableComponent"
-local KEEP_WORLD, MOVABLE, IGNORE, BLOCK, QUERY_ONLY = 1, 2, 0, 2, 1
-local NO_OFFSET = { Rotation = { X = 0, Y = 0, Z = 0, W = 1 }, Translation = { X = 0, Y = 0, Z = 0 },
-  Scale3D = { X = 1, Y = 1, Z = 1 } }
+local KEEP_RELATIVE, MOVABLE, IGNORE, BLOCK, QUERY_ONLY = 0, 2, 0, 2, 1
+local NONE = { X = 0, Y = 0, Z = 0 }
+local NO_TURN = { X = 0, Y = 0, Z = 0, W = 1 }
+local NO_OFFSET = { Rotation = NO_TURN, Translation = NONE, Scale3D = { X = 1, Y = 1, Z = 1 } }
+-- Undoes the size of the ball.
+local ON_BALL = { Rotation = NO_TURN, Translation = NONE, Scale3D = { X = 1 / BALL, Y = 1 / BALL, Z = 1 / BALL } }
 
--- shape, forward, right, up (cm from the middle of the body), size, colour, pitch, roll
-local PARTS = {
-  -- chest, back and the light front
-  { "Sphere", 13, 0, 1, { 22, 19, 22 }, ORANGE },
-  { "Sphere", -14, 0, 0, { 22, 21, 23 }, ORANGE },
-  { "Sphere", 19, 0, -2, { 14, 13, 16 }, CREAM },
-  -- stripes around the body
-  { "Cylinder", -14, 0, 0, { 23.8, 21.8, 2.5 }, DARK, 90 },
-  { "Cylinder", -5, 0, 0, { 22.4, 20.4, 2.5 }, DARK, 90 },
-  { "Cylinder", 4, 0, 0, { 22.6, 20.6, 2.5 }, DARK, 90 },
-  -- head
-  { "Sphere", 27, 0, 15, { 20, 20, 18 }, ORANGE },
-  { "Sphere", 28, 0, 23, { 9, 2, 3 }, DARK },
-  { "Sphere", 28, -4, 22, { 8, 2, 3 }, DARK },
-  { "Sphere", 28, 4, 22, { 8, 2, 3 }, DARK },
-  { "Sphere", 35.5, -2.8, 12, { 7, 7, 6 }, CREAM },
-  { "Sphere", 35.5, 2.8, 12, { 7, 7, 6 }, CREAM },
-  { "Sphere", 39, 0, 14.5, { 3, 4, 2.5 }, PINK },
-  { "Sphere", 34.5, -4.8, 18, { 4, 4.5, 5 }, GREEN },
-  { "Sphere", 34.5, 4.8, 18, { 4, 4.5, 5 }, GREEN },
-  { "Sphere", 36.1, -5, 18, { 1.8, 1.4, 4.2 }, BLACK },
-  { "Sphere", 36.1, 5, 18, { 1.8, 1.4, 4.2 }, BLACK },
-  { "Cone", 25, -6, 26, { 7, 8, 10 }, ORANGE },
-  { "Cone", 25, 6, 26, { 7, 8, 10 }, ORANGE },
-  { "Cone", 26.6, -6, 25.3, { 5, 5.5, 7.5 }, PINK },
-  { "Cone", 26.6, 6, 25.3, { 5, 5.5, 7.5 }, PINK },
-  -- whiskers
-  { "Cylinder", 36, -9, 13, { 0.4, 0.4, 10 }, CREAM, 0, 82 },
-  { "Cylinder", 36, -9, 11, { 0.4, 0.4, 10 }, CREAM, 0, 98 },
-  { "Cylinder", 36, 9, 13, { 0.4, 0.4, 10 }, CREAM, 0, 98 },
-  { "Cylinder", 36, 9, 11, { 0.4, 0.4, 10 }, CREAM, 0, 82 },
-  -- tail: three pieces that curve up
-  { "Cylinder", -23.9, 0, 9.4, { 5, 5, 12 }, ORANGE, 55 },
-  { "Sphere", -28.8, 0, 12.9, { 5, 5, 5 }, ORANGE },
-  { "Cylinder", -30.9, 0, 18.5, { 5, 5, 12 }, DARK, 20 },
-  { "Sphere", -32.9, 0, 24.2, { 5, 5, 5 }, ORANGE },
-  { "Cylinder", -31.5, 0, 29.5, { 5, 5, 11 }, ORANGE, -15 },
-  { "Sphere", -30, 0, 34.8, { 5, 5, 6 }, DARK },
-}
--- Legs: forward, right, and which of the two steps it makes (a walking cat moves opposite legs together).
-local LEGS = { { 14, -6, 0 }, { 14, 6, 1 }, { -14, -6.5, 1 }, { -14, 6.5, 0 } }
-local STRIDE, SWING, LIFT = 34, 4.5, 2.5    -- cm
-local legs = {}                             -- { actor, forward, right, up, step }
-local walked, standing = 0, true
+local parts = {}                    -- name -> component
+local pose, closed = nil, false
 
 -- The channel the game looks for things to use on.
 local function trace_channel()
@@ -87,47 +49,79 @@ local function add_prompt(actor)
   c:SetInteractionEnabled(true)
 end
 
-local function add_parts(actor)
-  local at, yaw = actor:K2_GetActorLocation(), actor:K2_GetActorRotation().Yaw
-  local c, s = math.cos(math.rad(yaw)), math.sin(math.rad(yaw))
-  local function add(shape, x, y, z, size, color, pitch, roll)
-    local part = DCT.shape(shape, { at.X + c * x - s * y, at.Y + s * x + c * y, at.Z + z }, size,
-      { color = color, solid = false, group = GROUP, rot = { yaw = yaw, pitch = pitch, roll = roll } })
-    part:K2_AttachToActor(actor, FName("None"), KEEP_WORLD, KEEP_WORLD, KEEP_WORLD, false)
-    return part
+-- The points of the model as the engine wants them. Made once.
+local function unpack_model()
+  if model.ready then return end
+  for _, part in ipairs(model.parts) do
+    for _, s in ipairs(part.sections) do
+      local points, normals, v = {}, {}, s.v
+      for i = 1, #v, 6 do
+        points[#points + 1] = { X = v[i], Y = v[i + 1], Z = v[i + 2] }
+        normals[#normals + 1] = { X = v[i + 3], Y = v[i + 4], Z = v[i + 5] }
+      end
+      s.points, s.normals, s.v = points, normals, nil
+    end
   end
-  for _, p in ipairs(PARTS) do add(table.unpack(p, 1, 8)) end
-  legs, walked, standing = {}, 0, true
-  for _, l in ipairs(LEGS) do
-    legs[#legs + 1] = { add("Cylinder", l[1], l[2], -16, { 6, 6, 18 }, ORANGE), l[1], l[2], -16, l[3] }
-    legs[#legs + 1] = { add("Sphere", l[1] + 1.5, l[2], -23.5, { 9, 7, 5 }, CREAM), l[1] + 1.5, l[2], -23.5, l[3] }
+  model.ready = true
+end
+
+local function add_parts(actor)
+  local class, paint = DCT.object(MESH), DCT.object(PAINT)
+  if not class or not paint then error("the game can't draw own models", 0) end
+  unpack_model()
+  parts, pose, closed = {}, Pose.new(), false
+  local paints = {}
+  for _, part in ipairs(model.parts) do
+    local comp = actor:AddComponentByClass(class, false, part.parent and NO_OFFSET or ON_BALL, false)
+    if not DCT.valid(comp) then error("could not add " .. part.name, 0) end
+    parts[part.name] = comp
+    comp:SetCollisionEnabled(0)
+    for i, s in ipairs(part.sections) do
+      comp:CreateMeshSection_LinearColor(i - 1, s.points, s.t, s.normals, {}, {}, {}, {}, {}, {}, false, false)
+      if paints[s.color] then
+        comp:SetMaterial(i - 1, paints[s.color])
+      else
+        local m, c = comp:CreateDynamicMaterialInstance(i - 1, paint, FName("None")), model.colors[s.color]
+        m:SetVectorParameterValue(FName("Color"), { R = c[1], G = c[2], B = c[3], A = 1 })
+        paints[s.color] = m
+      end
+    end
+    if part.parent then
+      comp:K2_AttachToComponent(parts[part.parent], FName("None"), KEEP_RELATIVE, KEEP_RELATIVE, KEEP_RELATIVE, false)
+      comp:K2_SetRelativeLocation({ X = part.pivot[1], Y = part.pivot[2], Z = part.pivot[3] }, false, {}, true)
+    end
+  end
+  parts.lids:SetVisibility(false, false)
+  M.animate(0, 0)
+end
+
+-- Moves the cat's parts. dt: seconds, cm: how far it walked in them, air: 0 to 1, how far into the air it is.
+function M.animate(dt, cm, air)
+  if not pose or not DCT.valid(parts.body) then return end
+  local now, shut = pose:update(dt, cm, air)
+  for name, p in pairs(now) do
+    parts[name]:K2_SetRelativeRotation({ Pitch = p[1], Yaw = p[2], Roll = 0 }, false, {}, true)
+  end
+  local b, h, neck = now.body, now.head, model.parts[2].pivot
+  parts.head:K2_SetRelativeLocation({ X = neck[1] + h[3], Y = neck[2], Z = neck[3] + h[4] }, false, {}, true)
+  parts.body:K2_SetRelativeLocation({ X = b[3] / BALL, Y = 0, Z = b[4] / BALL }, false, {}, true)
+  if shut ~= closed then
+    closed = shut
+    parts.eyes:SetVisibility(not shut, false)
+    parts.lids:SetVisibility(shut, false)
   end
 end
 
--- Moves the legs for this many cm of walking; 0 puts them back under the cat.
-function M.walk(cm)
-  if cm < 0.1 then
-    if standing then return end
-    standing, walked = true, 0
-  else
-    standing, walked = false, walked + cm
-  end
-  for _, leg in ipairs(legs) do
-    local x, z = 0, 0
-    if not standing then
-      local a = 2 * math.pi * (walked / STRIDE + leg[5] / 2)
-      x, z = SWING * math.sin(a), LIFT * math.max(0, math.cos(a))
-    end
-    -- Places on the body count in the body's own, stretched size.
-    leg[1]:K2_SetActorRelativeLocation({ X = (leg[2] + x) * 100 / SIZE[1], Y = leg[3] * 100 / SIZE[2],
-      Z = (leg[4] + z) * 100 / SIZE[3] }, false, {}, true)
-  end
-end
+-- It was petted: closed eyes and a tail straight up.
+function M.please() if pose then pose:please() end end
+function M.asleep() return pose ~= nil and pose:asleep() end
 
 -- A new cat on this PC (the host's). at: a place on the floor.
 function M.create(at)
   DCT.blocks_clear(GROUP)
-  local actor = DCT.shape("Sphere", { at.x, at.y, at.z + M.HEIGHT }, SIZE, { color = ORANGE, solid = true, group = GROUP })
+  local size = BALL * 100
+  local actor = DCT.shape("Sphere", { at.x, at.y, at.z + M.HEIGHT }, { size, size, size }, { solid = true, group = GROUP, color = { 1, 1, 1 } })
+  actor.StaticMeshComponent:SetVisibility(false, false)
   only_for_petting(actor.StaticMeshComponent)
   add_parts(actor)
   add_prompt(actor)
@@ -136,21 +130,19 @@ end
 
 -- A co-op guest gets only the bare actor from the host: give it the same looks and the prompt.
 function M.dress(actor)
-  DCT.blocks_clear(GROUP)
-  local mesh, sphere, paint = actor.StaticMeshComponent, DCT.object(SPHERE), DCT.object(PAINT)
-  if not sphere or not paint then error("basic shapes not loaded", 0) end
+  local mesh, sphere = actor.StaticMeshComponent, DCT.object(SPHERE)
+  if not sphere then error("basic shapes not loaded", 0) end
   mesh:SetMobility(MOVABLE)
   mesh:SetStaticMesh(sphere)
-  actor:SetActorScale3D({ X = SIZE[1] / 100, Y = SIZE[2] / 100, Z = SIZE[3] / 100 })
-  local m = mesh:CreateDynamicMaterialInstance(0, paint, FName("None"))
-  m:SetVectorParameterValue(FName("Color"), { R = ORANGE[1], G = ORANGE[2], B = ORANGE[3], A = 1 })
+  mesh:SetVisibility(false, false)
+  actor:SetActorScale3D({ X = BALL, Y = BALL, Z = BALL })
   only_for_petting(mesh)
   add_parts(actor)
   add_prompt(actor)
 end
 
 -- The world is gone and the cat with it: touch nothing.
-function M.forget() legs, standing = {}, true end
+function M.forget() parts, pose, closed = {}, nil, false end
 
 -- Takes away everything this PC made.
 function M.clear()

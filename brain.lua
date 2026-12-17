@@ -48,7 +48,7 @@ function Brain:please(minutes)
   self.content = true
   self.prey = nil
   self.body.stop()
-  self.wander_at = self.now + 8
+  self.wander_at = self.now + 45        -- time for a nap
   return true
 end
 
@@ -131,7 +131,7 @@ function Brain:update(dt)
     if self.now >= self.mischief_at and self:hunt_now() then return end
   end
   if self.now >= self.wander_at then
-    self.wander_at = self.now + 10 + 15 * self.random()
+    self.wander_at = self.now + (self.content and 40 or 10) + 15 * self.random()
     self.body.wander()
   end
 end

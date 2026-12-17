@@ -24,13 +24,14 @@ function M.forget()
   look.forget()
 end
 
--- Moves the legs while the host moves the cat. Called many times per second.
-local last = nil
+-- Moves legs, head and tail while the host moves the cat. Called many times per second.
+local last, last_at = nil, 0
 function M.tick()
   if not cat or not DCT.valid(cat) then last = nil; return end
   local l = cat:K2_GetActorLocation()
-  if last then look.walk(math.sqrt((l.X - last.X) ^ 2 + (l.Y - last.Y) ^ 2)) end
-  last = { X = l.X, Y = l.Y }
+  local now = os.clock()
+  if last then look.animate(math.min(now - last_at, 0.2), math.sqrt((l.X - last.X) ^ 2 + (l.Y - last.Y) ^ 2)) end
+  last, last_at = { X = l.X, Y = l.Y }, now
 end
 
 function M.is(other)

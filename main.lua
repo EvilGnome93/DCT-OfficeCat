@@ -2,13 +2,17 @@
 --
 -- settings.lua  config.json            brain.lua  what the cat wants (no game objects)
 -- texts.lua     messages, en and nl    body.lua   walking and mischief, on the host
--- racks.lua     the racks              look.lua   what the cat looks like
--- nav.lua       ways across the floor  guest.lua  co-op guests
+-- racks.lua     the racks              look.lua   draws the cat
+-- nav.lua       ways across the floor  pose.lua   how it walks, sits and looks around (no game objects)
+-- voice.lua     what DataAI says       cat_model.lua  its shape, made by tools/make_cat.js
+--                                      guest.lua  co-op guests
 local settings = require("settings")
 local texts = require("texts")
 local Brain = require("brain")
 local body = require("body")
+local look = require("look")
 local guest = require("guest")
+local voice = require("voice")
 
 local cfg = settings.read()
 texts.language = cfg.language
@@ -40,6 +44,14 @@ local function forget()
   guest.forget()
 end
 
+-- The cat's messages on the host. DataAI is an extra: when she fails, the cat goes on.
+local function say(key, name)
+  texts.say(key, name)
+  if key ~= "struck" then return end
+  local ok, e = pcall(voice.say)
+  if not ok then DCT.warn("DataAI could not say it: %s", tostring(e)) end
+end
+
 -- Petting ------------------------------------------------------------------------
 -- A press of E on this PC ends in HandleInteractionCompleted; a guest's press reaches the host as Server_Interact.
 -- Both can come for one press, so they only set a flag. The work is done in the timer: hooks run in the middle of the
@@ -57,9 +69,10 @@ local function handle_petting()
   if os.clock() - pet_at < 1 then return end
   pet_at = os.clock()
   if brain then
-    if brain:please(cfg.pet_minutes) then body.hop(); texts.say("petted") end
+    if brain:please(cfg.pet_minutes) then body.petted(); texts.say("petted") end
   else
-    texts.say("petted")      -- a guest: the host does the rest
+    look.please()            -- a guest: the host does the rest
+    texts.say("petted")
   end
 end
 
@@ -85,11 +98,11 @@ every(500, "cat", function()
     if brain then forget() end
     handle_petting()
     rounds = rounds + 1
-    if rounds % 6 == 0 then guest.look_for_cat() end
+    if rounds % 6 == 0 then guest.look_for_cat(); voice.ready() end
     guest.watch_racks()
     return
   end
-  if not brain then brain = Brain.new(cfg, body, texts.say) end
+  if not brain then brain = Brain.new(cfg, body, say) end
   handle_petting()
   -- Game time: it stands still while the game is paused. The company's time can be stopped too.
   local now = gs:GetServerWorldTimeSeconds()
@@ -104,7 +117,7 @@ every(500, "cat", function()
 end)
 
 local moved_at = nil
-every(33, "walking", function()
+every(16, "walking", function()
   if not brain then guest.tick(); return end
   if not brain.here then moved_at = nil; return end
   local gs = DCT.game_state()
@@ -123,6 +136,7 @@ DCT.on("data_reloaded", read_settings)      -- Ctrl+F7
 DCT.export({
   brain = function() return brain end,
   body = body,
+  say = say,
   come = function() return brain and brain:come() end,
   hunt = function() return brain and brain.here and brain:hunt_now() end,
 })

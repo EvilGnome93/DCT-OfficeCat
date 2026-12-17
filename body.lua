@@ -7,10 +7,11 @@ local M = {}
 
 local SPEED, HUNT_SPEED = 110, 170      -- cm per second
 local HOP_SECONDS, HOP_HEIGHT = 0.45, 22
+local TURN = 420                        -- degrees per second
 local AWAY_FROM_PLAYER = 600            -- cm: the cat does not appear right in front of somebody
 
 local actor = nil
-local pos, yaw = nil, 0
+local pos, yaw, aim = nil, 0, 0         -- aim: the way the cat turns to
 local route, speed = nil, SPEED
 local face = nil                        -- what the cat looks at once it has arrived
 local hop = nil                         -- seconds into a jump
@@ -56,7 +57,7 @@ function M.appear()
     end
   end
   place = place or racks.spots(rack)[1]
-  pos, yaw, route, face, hop = { x = place.x, y = place.y, z = place.z }, 0, nil, nil, nil
+  pos, yaw, aim, route, face, hop = { x = place.x, y = place.y, z = place.z }, 0, 0, nil, nil, nil
   actor = look.create(pos)
   -- Other players see this same cat.
   actor:SetReplicates(true)
@@ -85,6 +86,10 @@ end
 function M.stop() route, face = nil, nil end
 function M.arrived() return route == nil end
 function M.hop() hop = 0 end
+function M.petted()
+  if not look.asleep() then M.hop() end
+  look.please()
+end
 function M.place() return pos end
 
 function M.wander()
@@ -117,15 +122,23 @@ function M.strike(rack)
 end
 
 local function turn_to(p)
-  if distance(p, pos) > 1 then yaw = math.deg(math.atan(p.y - pos.y, p.x - pos.x)) end
+  if distance(p, pos) > 1 then aim = math.deg(math.atan(p.y - pos.y, p.x - pos.x)) end
+end
+
+-- Turns the short way round. Returns whether the cat turned.
+local function turn(dt)
+  local d = (aim - yaw + 180) % 360 - 180
+  if math.abs(d) < 0.1 then return false end
+  yaw = yaw + math.max(-TURN * dt, math.min(TURN * dt, d))
+  return true
 end
 
 -- Moves the cat. Called many times per second, dt in seconds.
 function M.tick(dt)
   if not M.alive() then return end
-  if not route and not hop and not face then look.walk(0); return end
-  local left = speed * dt
-  look.walk(route and left or 0)
+  local moves = route ~= nil or hop ~= nil
+  local left = route and speed * dt or 0
+  local walked = left
   while route and left > 0 do
     local to = route[1]
     local d = distance(pos, to)
@@ -146,6 +159,8 @@ function M.tick(dt)
     hop = hop + dt
     if hop >= HOP_SECONDS then hop = nil else up = HOP_HEIGHT * math.sin(math.pi * hop / HOP_SECONDS) end
   end
+  look.animate(dt, walked, up / HOP_HEIGHT)
+  if not turn(dt) and not moves then return end
   actor:K2_SetActorLocationAndRotation({ X = pos.x, Y = pos.y, Z = pos.z + look.HEIGHT + up },
     { Pitch = 0, Yaw = yaw, Roll = 0 }, false, {}, true)
 end

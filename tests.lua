@@ -111,3 +111,47 @@ DCT.test("settings stay within their limits", function(check)
   check.equal(c.spawn_chance, 100, "spawn_chance"); check.equal(c.visit_minutes, 20, "visit_minutes")
   check.equal(c.mischief_minutes, 1, "mischief_minutes"); check.equal(c.pet_minutes, 5, "pet_minutes")
 end)
+
+local Pose = require("pose")
+local model = require("cat_model")
+
+-- Lets seconds pass at this speed (cm per second). Returns the last pose and whether the eyes are closed.
+local function hold(pose, seconds, speed)
+  local now, shut
+  for _ = 1, seconds * 30 do now, shut = pose:update(1 / 30, speed / 30) end
+  return now, shut
+end
+
+DCT.test("a cat with nothing to do sits down, then sleeps, and wakes up to walk", function(check)
+  local pose = Pose.new()
+  hold(pose, 6, 0); check.equal(pose.sitting, 1, "sits"); check.equal(pose:asleep(), false, "awake")
+  local _, shut = hold(pose, 20, 0); check.equal(pose:asleep(), true, "sleeps"); check.equal(shut, true, "eyes closed")
+  pose:please(); hold(pose, 1, 0); check.equal(pose:asleep(), true, "petting does not wake it")
+  hold(pose, 1, 110); check.equal(pose:asleep(), false, "woke up"); check.equal(pose.sitting, 0, "stands")
+  check.equal(pose.sneaking, 0, "walks"); hold(pose, 1, 170); check.equal(pose.sneaking, 1, "sneaks")
+end)
+
+DCT.test("a petted cat opens its eyes again and stays awake for a while", function(check)
+  local pose, open = Pose.new(), 0
+  hold(pose, 4, 0); pose:please()
+  local _, shut = hold(pose, 1, 0); check.equal(shut, true, "enjoys it")
+  hold(pose, 1, 0)
+  for _ = 1, 15 * 30 do local _, closed = pose:update(1 / 30, 0); if not closed then open = open + 1 end end
+  check.ok(open > 13 * 30, "eyes mostly open"); check.equal(pose:asleep(), false, "awake")
+end)
+
+DCT.test("every part of the cat always has a good angle", function(check)
+  local pose = Pose.new()
+  for _, speed in ipairs({ 0, 110, 170, 0 }) do
+    for _ = 1, 20 do
+      local now = hold(pose, 1, speed)
+      for name, p in pairs(now) do
+        for _, v in ipairs(p) do if v ~= v or math.abs(v) > 360 then check.ok(false, name .. " at speed " .. speed) end end
+      end
+    end
+  end
+  local now = pose:update(0.1, 0, 1)
+  for _, part in ipairs(model.parts) do
+    if part.name ~= "eyes" and part.name ~= "lids" then check.ok(now[part.name], part.name) end
+  end
+end)

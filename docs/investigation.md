@@ -164,6 +164,14 @@ These replace the open points above where they differ.
 * When the host presses E, `/Script/AITycoon.DCTCharacter:HandleInteractionCompleted(Target)` fires. `Server_Interact` did **not** fire for the host's own player.
 * For guests, `Server_Interact` probably does arrive at the host through the network. Hook both and count one petting per second at most, so nothing counts double.
 
+### DataAI (the assistant's voice)
+
+* Her lines are in the table `/Game/DCT/Data/DT_DCT_DataAILines` (160 rows): text, a recorded sound per line, priority and cooldown. There is no text-to-speech, so a new sentence has no sound.
+* `DCTProjectManagerComponent:MulticastSayLine(LineId)` lets her say a row.
+* UE4SS can't add a row (`AddRow` fails: `ICppStructOps::Copy is unavailable`), but changing a row works. The mod borrows `Demo_End`, which the table marks as "Demo only". In the demo, the mod would replace that line.
+* A spoken cat line needs our own recording. The game can open a .wav from disk with a `MediaPlayer` and a `MediaSoundComponent` on the player controller (it ran without errors; nobody confirmed hearing it).
+* Decided on 17 December 2026: subtitle only. Free text-to-speech voices (Kokoro, with and without a robot effect) did not sound enough like DataAI.
+
 ### Still open
 
 * Everything in co-op: whether guests see the cat, and whether their petting reaches the host
