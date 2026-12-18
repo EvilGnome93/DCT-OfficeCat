@@ -120,7 +120,7 @@ Fallback: our own check with `DCT.aim` and a key, with `DCT.game_uses_e` to stay
 
 * The game can stop the company's time (Agent Ops, "Stop time"). The game's breakdowns then stand still, so the cat should too.
 * Calling a method on an empty object reference can crash the game, and `pcall` does not catch it (ModKit source). Always check `DCT.valid` first.
-* The mod requires ModKit 0.8.4, the newest version. `CLAUDE.md` and `README.md` are updated.
+* The mod requires ModKit 0.8.4, the newest version. `README.md` is updated.
 
 ## Checks needed in the game
 

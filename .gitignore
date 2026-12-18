@@ -21,3 +21,8 @@ dist/
 Thumbs.db
 .DS_Store
 .vscode/
+
+# Local notes and recordings, not in the repo
+CLAUDE.md
+docs/*.mp4
+docs/*.m4a

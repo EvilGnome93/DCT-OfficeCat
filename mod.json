@@ -1,11 +1,12 @@
 {
   "id": "OfficeCat",
   "name": "Office Cat",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "author": "EvilGnome93",
-  "description": "A cat wanders into your datacenter and steps on power buttons. Pet it to keep it calm. Co-op is not tested yet (every player needs this mod).",
+  "description": "Derp the cat wanders into your datacenter and steps on power buttons. Pet him to keep him calm. Co-op is not tested yet (every player needs this mod).",
   "descriptions": {
-    "nl": "Een kat wandelt je datacenter binnen en stapt op aan/uit-knoppen. Aai hem om hem rustig te houden. Co-op is nog niet getest (elke speler heeft deze mod nodig)."
+    "nl": "Derp de kat wandelt je datacenter binnen en stapt op aan/uit-knoppen. Aai hem om hem rustig te houden. Co-op is nog niet getest (elke speler heeft deze mod nodig).",
+    "de": "Derp der Kater spaziert in dein Rechenzentrum und tritt auf Einschaltknöpfe. Streichle ihn, damit er ruhig bleibt. Koop ist noch nicht getestet (jeder Spieler braucht diese Mod)."
   },
   "min_modkit": "0.8.4",
   "multiplayer": "any",

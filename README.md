@@ -1,12 +1,13 @@
-# Office Cat (DataCenter Tycoon mod)
+# DCT-OfficeCat: an office cat for DataCenter Tycoon
 
 A cat has moved into your datacenter. His name is Derp. He is cute. He is also a menace.
 
 Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
-> Status: **phase 1, in testing**. Co-op is not tested yet. Back up your saves before trying the mod.
+> **This is a 0.9 test version.** It has not been tried in co-op with a second player yet. Back up your saves first, and
+> please report problems in [Issues](https://github.com/EvilGnome93/DCT-OfficeCat/issues).
 
-## Features (phase 1)
+## What it does
 
 * The cat shows up on its own at random times
 * While it is restless, it walks to a random running rack and switches it off
@@ -30,17 +31,22 @@ The cat walks, sneaks up on its prey, sits down when it has nothing to do and ta
 
 ## Requirements
 
-* DataCenter Tycoon
+* DataCenter Tycoon (Steam, Windows)
 * [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0
-* DCT ModKit 0.8.4
+* [DCT ModKit](https://github.com/MajinBarx/DCTModKit) 0.8.4 or newer
+* **Co-op: every player needs this mod**, in the same version
 
-## Install
+## Installing
 
-Not released yet. To try it, put this folder at `DataCenter Tycoon/DCTMods/OfficeCat` and restart the game.
+Download `OfficeCat-v<version>.zip` from [Releases](https://github.com/EvilGnome93/DCT-OfficeCat/releases) and unpack it
+so you get `DataCenter Tycoon\DCTMods\OfficeCat\mod.json`. Start the game and load a save.
+
+Back up your saves first, as with any mod: `%LOCALAPPDATA%\AITycoon\Saved\SaveGames`.
 
 ## Settings
 
-In `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's settings count.
+In the mod's settings in the game, or in `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's
+settings count.
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
@@ -54,8 +60,28 @@ In `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's 
 | `pet_minutes` | 10 | How long the cat stays calm after petting |
 | `max_per_hour` | 6 | Most racks it switches off in an hour |
 
+## Good to know
+
+* Messages are in English and Dutch. Other game languages get English.
+* Derp is not saved. After loading a save he is gone, and he comes back on his own. Racks he switched off stay off until
+  you switch them on.
+* DataAI's comment is a subtitle only: her voice is recorded, so she can't say new lines.
+
+## Problems?
+
+The game's log: `DataCenter Tycoon\AITycoon\Binaries\Win64\ue4ss\UE4SS.log`, lines with `[OfficeCat]`.
+
+## Removing
+
+Delete the `OfficeCat` folder. The mod puts nothing in your save. Switch on any racks Derp switched off.
+
 ## Credits
 
 Made by EvilGnome93 for the Casual Chaos Collective.
 Purr: the first second of "Surprised cat purring" by freesound_community on [Pixabay](https://pixabay.com/sound-effects/search/purring/) (Pixabay Content License).
 Thanks to [shinobiofgloom/datacenter-tycoon-mods](https://github.com/shinobiofgloom/datacenter-tycoon-mods) for showing how DCT mods are put together.
+
+## License
+
+[MIT](LICENSE), except the purr sound (`sounds/purr.m4a`), which falls under the Pixabay Content License. This mod uses the
+DCT ModKit API; it changes no game files.
