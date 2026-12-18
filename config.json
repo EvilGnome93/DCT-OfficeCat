@@ -1,5 +1,6 @@
 {
   "enabled": true,
+  "misbehave": true,
   "language": "auto",
   "spawn_minutes": 5,
   "spawn_chance": 40,

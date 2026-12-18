@@ -13,6 +13,10 @@
     { "key": "enabled", "type": "bool", "default": true,
       "label": { "en": "Cat on", "nl": "Kat aan" },
       "help": { "en": "In co-op the host's settings count.", "nl": "In co-op tellen de instellingen van de host." } },
+    { "key": "misbehave", "type": "bool", "default": true,
+      "label": { "en": "Mischief", "nl": "Kattenkwaad" },
+      "help": { "en": "Off: the cat only visits, walks around and naps. It never switches anything off.",
+                "nl": "Uit: de kat komt alleen langs, loopt rond en doet dutjes. Hij zet nooit iets uit." } },
     { "key": "language", "type": "choice", "default": "auto",
       "label": { "en": "Language", "nl": "Taal" },
       "options": [

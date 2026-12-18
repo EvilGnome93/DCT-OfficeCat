@@ -1,6 +1,6 @@
 # Office Cat (DataCenter Tycoon mod)
 
-A cat has moved into your datacenter. It is cute. It is also a menace.
+A cat has moved into your datacenter. His name is Derp. He is cute. He is also a menace.
 
 Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
@@ -44,6 +44,7 @@ In `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's 
 | Setting | Default | What it does |
 |---------|---------|--------------|
 | `enabled` | true | Turns the cat on or off |
+| `misbehave` | true | Off: Derp only visits, walks around and naps. He never switches anything off |
 | `language` | auto | `auto` (like the game), `en` or `nl` |
 | `spawn_minutes` | 5 | While there is no cat, it may show up every time this many minutes have passed |
 | `spawn_chance` | 40 | Chance in percent that it does |

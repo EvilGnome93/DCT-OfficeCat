@@ -120,15 +120,18 @@ function Brain:update(dt)
   end
   if not self.body.alive() then self:go_away(true); return end
 
+  -- With misbehave off the cat only visits: it walks around and naps, and never switches anything off.
+  local naughty = self.cfg.misbehave ~= false
   if self.content and self.now >= self.happy_until then
     self.content = false
     self.mischief_at = self:mischief_time()
-    self.say("restless")
+    if naughty then self.say("restless") end
   end
+  if self.prey and not naughty then self.prey = nil; self.body.stop() end
   if self.prey then self:follow_prey(); return end
   if not self.content then
     if self.leave_at and self.now >= self.leave_at then self:go_away(); return end
-    if self.now >= self.mischief_at and self:hunt_now() then return end
+    if naughty and self.now >= self.mischief_at and self:hunt_now() then return end
   end
   if self.now >= self.wander_at then
     self.wander_at = self.now + (self.content and 40 or 10) + 15 * self.random()
