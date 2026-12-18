@@ -7,6 +7,7 @@
 -- voice.lua     what DataAI says       cat_model.lua  its shape, made by tools/make_cat.js
 -- corner.lua    racks still off        guest.lua  co-op guests
 -- sound.lua     the purr (sounds/)
+-- upstairs.lua  the Second Floor mod   floorgrid.lua  a walking map for upstairs (no game objects)
 local settings = require("settings")
 local texts = require("texts")
 local Brain = require("brain")
@@ -16,6 +17,7 @@ local guest = require("guest")
 local voice = require("voice")
 local corner = require("corner")
 local sound = require("sound")
+local nav = require("nav")
 
 local cfg = settings.read()
 texts.language = cfg.language
@@ -48,6 +50,7 @@ local function forget()
   guest.forget()
   corner.forget()
   sound.forget()
+  nav.forget()
 end
 
 -- The cat's messages on the host. DataAI is an extra: when she fails, the cat goes on.
@@ -163,6 +166,13 @@ every(16, "walking", function()
   local dt = moved_at and now - moved_at or 0
   moved_at = now
   if dt > 0 then body.tick(math.min(dt, 0.2)) end
+end)
+
+-- Measures the floor upstairs (Second Floor mod) a little at a time: only the host walks a cat.
+every(50, "upstairs", function()
+  if not brain then return end
+  local gs = DCT.game_state()
+  if gs then nav.scan(gs:GetServerWorldTimeSeconds()) end
 end)
 
 DCT.on("map_loaded", forget)

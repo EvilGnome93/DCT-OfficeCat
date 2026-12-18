@@ -9,7 +9,10 @@ local SPEED, HUNT_SPEED = 110, 170      -- cm per second
 local HOP_SECONDS, HOP_HEIGHT = 0.45, 22
 local TURN = 420                        -- degrees per second
 local AWAY_FROM_PLAYER = 600            -- cm: the cat does not appear right in front of somebody
+-- Now and then a stroll far away: into the office rooms and yards of other mods, wherever the walking map goes.
+local STROLL_CHANCE, STROLL_RADIUS, NEAR_RADIUS = 0.3, 4000, 700   -- cm
 local FLOOR_STEP = 100                  -- cm: higher or lower than this is another floor (the Second Floor mod)
+local OTHER_FLOOR = 0.4                 -- of the far strolls, this many go up or down the stairs
 
 local actor = nil
 local pos, yaw, aim = nil, 0, 0         -- aim: the way the cat turns to
@@ -48,7 +51,8 @@ local function walk(points, how_fast, look_at)
 end
 
 -- A place on the walkable floor near a rack, best out of sight of the players, or nil. Racks off the game's walking
--- map (like those upstairs with the Second Floor mod) have none: the cat only appears where it can walk (18.12.2026).
+-- map have none: the cat only appears where it can walk (18.12.2026). Upstairs with the Second Floor mod it walks on
+-- its own map (upstairs.lua) once that is measured.
 local function place_near(rack)
   local middle, place = racks.position(rack), nil
   for _ = 1, 12 do
@@ -104,10 +108,18 @@ function M.petted()
 end
 function M.place() return pos end
 
+-- Sets off to a random place. Returns the seconds the walk takes, or nil when it stays.
 function M.wander()
-  local to = nav.random_place(pos, 700)
-  local points = to and nav.path(pos, to)
-  if points then walk(points, SPEED) end
+  local far = math.random() < STROLL_CHANCE
+  local to = far and math.random() < OTHER_FLOOR and nav.other_floor(pos, 1500)
+    or nav.random_place(pos, far and STROLL_RADIUS or NEAR_RADIUS)
+  local points, complete = nil, false
+  if to then points, complete = nav.path(pos, to) end
+  if not points or (far and not complete) then return nil end
+  walk(points, SPEED)
+  local length = 0
+  for i = 2, #points do length = length + distance(points[i - 1], points[i]) end
+  return length / SPEED
 end
 
 -- Walks to a player standing at `at` (on the floor) and looks at them. Without a way there it goes straight, but

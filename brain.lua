@@ -130,7 +130,8 @@ function Brain:update(dt)
   end
   if self.now >= self.wander_at then
     self.wander_at = self.now + (self.content and 40 or 10) + 15 * self.random()
-    self.body.wander()
+    local walk = self.body.wander()       -- a long walk is finished before the next one
+    if walk then self.wander_at = math.max(self.wander_at, self.now + walk + 5) end
   end
 end
 

@@ -68,10 +68,13 @@ settings count.
 Tested with [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) 0.7.3,
 [The Office](https://github.com/p0st21/DCT-TheOffice) 0.2.1 and [Second Floor](https://github.com/TheBeepBoop/DCT-Second-Floor) 1.2.0.
 
-- Derp walks where the game's staff can walk. The doors of Area Extension's yards don't open for him.
-- Second Floor: there is no walking map upstairs, so Derp stays downstairs and leaves the racks upstairs alone.
+- Derp walks where the game's staff can walk: now and then he strolls into The Office's room, Area Extension's west
+  yard and its office. The east yard is not on the walking map, so he doesn't go there.
+- Second Floor: Derp takes the stairs. The game has no walking map upstairs, so he measures the upper floor himself
+  (some seconds after loading, and again every minute as machines come and go). He comes up when you call him,
+  strolls upstairs now and then and visits the racks there too.
 
-Planned: Derp in Area Extension's yards and office, and up the stairs of Second Floor.
+Planned: Derp in Area Extension's east yard.
 
 ## Problems?
 

@@ -161,3 +161,63 @@ DCT.test("every part of the cat always has a good angle", function(check)
     if part.name ~= "eyes" and part.name ~= "lids" then check.ok(now[part.name], part.name) end
   end
 end)
+
+-- The walking map for upstairs (Second Floor mod), without the game.
+local Grid = require("floorgrid")
+
+-- A room of 20 x 12 cells of 25 cm. A wall across at i = 10 with a gap at the top (j 8..10).
+local function room()
+  local g = Grid.new(0, 0, 25, 20, 12)
+  for j = 0, 11 do
+    for i = 0, 19 do
+      if i ~= 10 or j >= 8 then g:set_floor(i, j) end
+    end
+  end
+  g:finish()
+  return g
+end
+
+local function walk_ok(g, points)
+  for n = 2, #points do
+    local a, b = points[n - 1], points[n]
+    local ai, aj = g:cell_of(a.x, a.y)
+    local bi, bj = g:cell_of(b.x, b.y)
+    ai, aj = g:nearest(ai, aj, 2)
+    if not g:clear_line(ai, aj, bi, bj) then return false end
+  end
+  return true
+end
+
+DCT.test("upstairs: the cat walks around a wall through the gap", function(check)
+  local g = room()
+  local points, complete = g:path(100, 100, 400, 100)
+  check.ok(points, "a way"); check.equal(complete, true, "gets there")
+  local last = points[#points]
+  check.near(last.x, 400, 1, "ends at x"); check.near(last.y, 100, 1, "ends at y")
+  local through = false
+  for _, p in ipairs(points) do if p.y > 8 * 25 then through = true end end
+  check.ok(through, "goes through the gap")
+  check.ok(walk_ok(g, points), "never crosses the wall")
+  check.ok(#points < 8, "few corners")
+end)
+
+DCT.test("upstairs: no way into a closed off part, and nothing outside the floor", function(check)
+  local g = Grid.new(0, 0, 25, 20, 12)
+  for j = 0, 11 do for i = 0, 19 do if i ~= 10 then g:set_floor(i, j) end end end
+  g:finish()
+  local points, complete = g:path(100, 100, 400, 100)
+  check.ok(points, "walks as far as it can"); check.equal(complete, false, "doesn't get there")
+  check.equal(g:path(-500, -500, 100, 100), nil, "not on the map")
+  for _ = 1, 50 do
+    local x = g:random_near(100, 150, 600)
+    check.ok(x == nil or x < 250, "stays on its own side")
+  end
+end)
+
+DCT.test("upstairs: walkable cells keep a cell away from edges", function(check)
+  local g = room()
+  check.equal(g:walkable(0, 5), false, "edge of the floor")
+  check.equal(g:walkable(9, 5), false, "next to the wall")
+  check.equal(g:walkable(8, 5), true, "a cell from the wall")
+  check.ok(g.count > 100, "plenty of room")
+end)
