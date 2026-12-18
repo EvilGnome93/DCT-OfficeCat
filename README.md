@@ -34,7 +34,10 @@ The cat walks, sneaks up on its prey, sits down when it has nothing to do and ta
 
 ## Installing
 
-Download `OfficeCat-v<version>.zip` from [Releases](https://github.com/EvilGnome93/DCT-OfficeCat/releases) and unpack it
+The easy way: install **Office Cat** with the [ModRack Launcher](https://github.com/ModworksDCT/DCT-Launcher) (before: DCT Launcher).
+It also installs UE4SS and the DCT ModKit, and keeps the mod up to date.
+
+By hand: download `OfficeCat-v<version>.zip` from [Releases](https://github.com/EvilGnome93/DCT-OfficeCat/releases) and unpack it
 so you get `DataCenter Tycoon\DCTMods\OfficeCat\mod.json`. Start the game and load a save.
 
 Back up your saves first, as with any mod: `%LOCALAPPDATA%\AITycoon\Saved\SaveGames`.
