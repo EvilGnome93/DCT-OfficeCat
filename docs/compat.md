@@ -15,7 +15,7 @@ Tested on 18.12.2026 with Area Extension 0.7.3, The Office 0.2.1 and DCT_SecondF
 | Spawning near a rack upstairs | Derp appeared upstairs: no navmesh there, so the old code fell back to the spot in front of the rack. Up there he can only go in straight lines (through machines, over the hole of the 75% floor) and never gets down. **Decided (EvilGnome93):** for now he only appears where the navmesh is, so racks upstairs are safe. Fixed in `body.lua` (`place_near`). |
 | Up and down the stairs | **Decided (EvilGnome93):** Derp gets his own way upstairs. `upstairs.lua` reads the stairs from `DCTMods/DCT_SecondFloor.floor.txt` (Second Floor's numbers: floor 4.25 m up, stairs 3.85 m long), checks with a trace that the floor is really there, and measures the hall's build area in 25 cm cells with traces from above (`floorgrid.lua`, tested in `tests.lua`): floor at 4.25 m counts, machines, rails and the stair hole don't. The full floor is 21,000 traces (0.7 s), spread over about 18 s at 60 traces per 50 ms, again every minute. `nav.lua` joins the game's walking map to the foot of the stairs, a climb along the middle of the treads and the upstairs map. The first try was too early (Second Floor builds its floor about 20 s after loading): it now tries again every 10 s until the floor is there. Checked: called from upstairs, Derp walks to the stairs and climbs them. |
 
-Ctrl+F10 called Derp to you (host only). Added as a test key, kept for everyone (EvilGnome93, 18.12.2026). Now Ctrl+F11, see below.
+Ctrl+F10 called Derp to you (host only). Added as a test key, kept for everyone (EvilGnome93, 18.12.2026). Now Ctrl+F5, see below.
 
 ## Ceiling Shelf
 
@@ -50,4 +50,4 @@ Note: a bridge script that listed all parts of the new poster (K2_GetComponentsB
 
 ## Key clash
 
-Second Floor binds Ctrl+F10 to a debug log mark (when its DebugLog setting is on, the default), so calling Derp also wrote such a mark and showed its message. Ctrl+F6 to F9 are the ModKit's, F12 is Steam's screenshot. **Decided (EvilGnome93):** Derp's call key is Ctrl+F11.
+Second Floor binds Ctrl+F10 to a debug log mark (when its DebugLog setting is on, the default), so calling Derp also wrote such a mark and showed its message. Ctrl+F6 to F9 are the ModKit's, F12 is Steam's screenshot. Ctrl+F11 is the fullscreen toggle in windowed mode. **Decided (EvilGnome93):** Derp's call key is Ctrl+F5.
