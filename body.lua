@@ -114,7 +114,6 @@ function M.hunt()
 end
 
 M.can_strike = racks.can_strike
-M.is_off = racks.is_off
 
 function M.strike(rack)
   M.hop()

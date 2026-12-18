@@ -6,7 +6,6 @@ local TEXTS = {
     arrived = "Derp the cat wandered into your datacenter.",
     left = "Derp got bored and left.",
     struck = "Derp stepped on the power button of %s!",
-    still_off = "%s is still off since Derp stepped on it.",
     petted = "You petted Derp. He purrs.",
     restless = "Derp is getting restless again...",
     prompt = "Pet Derp", name = "Derp",
@@ -23,7 +22,6 @@ local TEXTS = {
     arrived = "Derp de kat is je datacenter binnengewandeld.",
     left = "Derp verveelde zich en is vertrokken.",
     struck = "Derp stapte op de aan/uit-knop van %s!",
-    still_off = "%s staat nog steeds uit sinds Derp erop stapte.",
     petted = "Je hebt Derp geaaid. Hij spint.",
     restless = "Derp wordt weer onrustig...",
     prompt = "Aai Derp", name = "Derp",
@@ -37,7 +35,7 @@ local TEXTS = {
     },
   },
 }
-local KINDS = { struck = "warning", still_off = "warning", petted = "success" }
+local KINDS = { struck = "warning", petted = "success" }
 
 M.language = "auto"
 

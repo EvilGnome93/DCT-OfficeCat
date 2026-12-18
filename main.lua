@@ -6,6 +6,7 @@
 -- nav.lua       ways across the floor  pose.lua   how it walks, sits and looks around (no game objects)
 -- voice.lua     what DataAI says       cat_model.lua  its shape, made by tools/make_cat.js
 -- corner.lua    racks still off        guest.lua  co-op guests
+-- sound.lua     the purr (sounds/)
 local settings = require("settings")
 local texts = require("texts")
 local Brain = require("brain")
@@ -14,6 +15,7 @@ local look = require("look")
 local guest = require("guest")
 local voice = require("voice")
 local corner = require("corner")
+local sound = require("sound")
 
 local cfg = settings.read()
 texts.language = cfg.language
@@ -44,6 +46,7 @@ local function forget()
   body.forget()
   guest.forget()
   corner.forget()
+  sound.forget()
 end
 
 -- The cat's messages on the host. DataAI is an extra: when she fails, the cat goes on.
@@ -74,11 +77,17 @@ local function handle_petting()
   petted = false
   if os.clock() - pet_at < 1 then return end
   pet_at = os.clock()
+  local purr = false
   if brain then
-    if brain:please(cfg.pet_minutes) then body.petted(); texts.say("petted") end
+    if brain:please(cfg.pet_minutes) then body.petted(); texts.say("petted"); purr = true end
   else
     look.please()            -- a guest: the host does the rest
     texts.say("petted")
+    purr = true
+  end
+  if purr then             -- only the player who pets hears it
+    local ok, e = pcall(sound.play, "purr.m4a")
+    if not ok then DCT.warn("purr: %s", tostring(e)) end
   end
 end
 

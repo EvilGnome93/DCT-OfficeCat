@@ -47,12 +47,6 @@ function M.spots(rack)
   }
 end
 
-function M.is_off(rack)
-  if not DCT.valid(rack) then return false end
-  local ok, off = pcall(function() return rack.bPoweredOn == false end)
-  return ok and off
-end
-
 -- Switches the rack off with the game's own function. Returns its name, or nil when that did not work. Host only.
 function M.switch_off(rack)
   if not M.can_strike(rack) then return nil end
