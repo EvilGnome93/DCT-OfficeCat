@@ -57,4 +57,5 @@ In `config.json`. Ctrl+F7 in the game reads the file again. In co-op the host's 
 ## Credits
 
 Made by EvilGnome93 for the Casual Chaos Collective.
+Purr: the first second of "Surprised cat purring" by freesound_community on [Pixabay](https://pixabay.com/sound-effects/search/purring/) (Pixabay Content License).
 Thanks to [shinobiofgloom/datacenter-tycoon-mods](https://github.com/shinobiofgloom/datacenter-tycoon-mods) for showing how DCT mods are put together.
