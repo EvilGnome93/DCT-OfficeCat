@@ -67,6 +67,8 @@ settings count.
 
 Tested with [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) 0.7.3,
 [The Office](https://github.com/p0st21/DCT-TheOffice) 0.2.1 and [Second Floor](https://github.com/TheBeepBoop/DCT-Second-Floor) 1.2.0.
+The Office is supported in version 0.2.1 only. Version 0.2.4 brings a second floor of its own, which does not go
+together with Second Floor, so it is not supported.
 
 - Derp walks where the game's staff can walk: now and then he strolls into The Office's room, Area Extension's west
   yard and its office. The east yard is not on the walking map, so he doesn't go there.

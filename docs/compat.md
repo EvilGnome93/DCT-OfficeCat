@@ -2,6 +2,8 @@
 
 Tested on 18.12.2026 with Area Extension 0.7.3, The Office 0.2.1 and DCT_SecondFloor, all bought on the test save.
 
+**Decided (EvilGnome93):** our mods support The Office 0.2.1 only. Its 0.2.4 adds a second floor of its own that does not fit with Second Floor, so 0.2.4 is not supported.
+
 ## Office Cat
 
 | Check | Result |
