@@ -4,8 +4,8 @@ A cat has moved into your datacenter. His name is Derp. He is cute. He is also a
 
 Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
-> **This is a 0.9 test version.** It has not been tried in co-op with a second player yet. Back up your saves first, and
-> please report problems in [Issues](https://github.com/EvilGnome93/DCT-OfficeCat/issues).
+> Co-op has not been played with a second player yet. Please report problems in
+> [Issues](https://github.com/EvilGnome93/DCT-OfficeCat/issues).
 
 ## What it does
 
