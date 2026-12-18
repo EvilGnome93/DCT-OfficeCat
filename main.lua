@@ -23,6 +23,7 @@ texts.language = cfg.language
 local brain = nil            -- only on the host
 local petted = false         -- set by the hooks, handled by the timer
 local pet_at = -10
+local called = false         -- Ctrl+F10 was pressed: the cat comes to you (host only)
 
 local function read_settings()
   cfg = settings.read()
@@ -91,6 +92,23 @@ local function handle_petting()
   end
 end
 
+-- Ctrl+F10: calls the cat to you. Only the host has a cat to call.
+DCT.key("F10", { "CONTROL" }, function() called = true end)
+
+local function handle_call()
+  if not called then return end
+  called = false
+  local pawn = DCT.player() and DCT.player().Pawn
+  if not DCT.valid(pawn) then return end
+  local l = pawn:K2_GetActorLocation()
+  local half = 90
+  pcall(function() half = pawn.CapsuleComponent:GetScaledCapsuleHalfHeight() end)
+  if brain:call() then
+    if body.come_to({ x = l.X, y = l.Y, z = l.Z - half }) then DCT.log("Derp was called")
+    else DCT.log("Derp was called, but he sees no way to you (another floor?)") end
+  end
+end
+
 -- Timers --------------------------------------------------------------------------
 -- An error is logged once per timer and does not stop the cat.
 local function every(ms, name, fn)
@@ -113,6 +131,7 @@ every(500, "cat", function()
   if not ok then DCT.warn("corner panel: %s", tostring(e)) end
   if who == "guest" then
     if brain then forget() end
+    called = false
     handle_petting()
     rounds = rounds + 1
     if rounds % 6 == 0 then guest.look_for_cat(); voice.ready() end
@@ -129,6 +148,7 @@ every(500, "cat", function()
     if brain.here then brain:go_away(true) end
     return
   end
+  handle_call()
   if gs:IsTimeStopped() then return end
   brain:update(math.max(0, math.min(dt, 2)))
 end)
@@ -156,6 +176,7 @@ DCT.export({
   say = say,
   corner = corner,
   come = function() return brain and brain:come() end,
+  call = function() called = true end,
   hunt = function() return brain and brain.here and brain:hunt_now() end,
 })
 require("tests")

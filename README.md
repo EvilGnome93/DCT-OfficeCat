@@ -14,6 +14,7 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 * The cat shows up on its own at random times
 * While it is restless, it walks to a random running rack and switches it off
 * Pet the cat (interact key) to calm it down for a while. It purrs
+* Press **Ctrl+F10** to call Derp: he comes over to you (works for the host)
 * On-screen messages when the cat strikes or gets petted
 * A panel at the bottom right lists the racks the cat switched off, until they are all on again. It hides while a menu is open
 * DataAI comments on it too (subtitle only, her voice is recorded)
@@ -62,12 +63,15 @@ settings count.
   you switch them on.
 * DataAI's comment is a subtitle only: her voice is recorded, so she can't say new lines.
 
-## Planned integrations
+## Other mods
 
-Not supported yet. Later, Derp should also wander through:
+Tested with [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) 0.7.3,
+[The Office](https://github.com/p0st21/DCT-TheOffice) 0.2.1 and [Second Floor](https://github.com/TheBeepBoop/DCT-Second-Floor) 1.2.0.
 
-- the outdoor yards and the office of [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) by ModworksDCT
-- the office room of [The Office](https://github.com/p0st21/DCT-TheOffice) by p0st21
+- Derp walks where the game's staff can walk. The doors of Area Extension's yards don't open for him.
+- Second Floor: there is no walking map upstairs, so Derp stays downstairs and leaves the racks upstairs alone.
+
+Planned: Derp in Area Extension's yards and office, and up the stairs of Second Floor.
 
 ## Problems?
 

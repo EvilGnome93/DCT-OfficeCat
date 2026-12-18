@@ -41,6 +41,17 @@ function Brain:go_away(quiet)
   if not quiet then self.say("left") end
 end
 
+-- Called by a player (Ctrl+F10): the cat comes if it is not here yet, drops its prey and for half a minute
+-- neither wanders off nor starts new mischief, so it can walk over. The body does the walking.
+function Brain:call()
+  if not self.here and not self:come() then return false end
+  self.prey = nil
+  self.body.stop()
+  self.wander_at = self.now + 30
+  self.mischief_at = math.max(self.mischief_at, self.now + 30)
+  return true
+end
+
 -- The cat is happy and does nothing bad for this many minutes. More happiness never makes it shorter.
 function Brain:please(minutes)
   if not self.here then return false end

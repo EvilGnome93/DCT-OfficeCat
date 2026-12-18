@@ -9,6 +9,7 @@ local SPEED, HUNT_SPEED = 110, 170      -- cm per second
 local HOP_SECONDS, HOP_HEIGHT = 0.45, 22
 local TURN = 420                        -- degrees per second
 local AWAY_FROM_PLAYER = 600            -- cm: the cat does not appear right in front of somebody
+local FLOOR_STEP = 100                  -- cm: higher or lower than this is another floor (the Second Floor mod)
 
 local actor = nil
 local pos, yaw, aim = nil, 0, 0         -- aim: the way the cat turns to
@@ -17,6 +18,8 @@ local face = nil                        -- what the cat looks at once it has arr
 local hop = nil                         -- seconds into a jump
 
 local function distance(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+-- Going straight without a way is only all right on one floor: else the cat walks up through the air (18.12.2026).
+local function same_floor(a, b) return math.abs(a.z - b.z) < FLOOR_STEP end
 
 local function far_from_players(p)
   for _, pawn in ipairs(DCT.find_all("DCTCharacter")) do
@@ -44,9 +47,9 @@ local function walk(points, how_fast, look_at)
   route, speed, face = { table.unpack(points, 2) }, how_fast, look_at
 end
 
-function M.appear()
-  local rack = racks.targets()[1]
-  if not rack then return false end       -- nothing is running: no fun for a cat
+-- A place on the walkable floor near a rack, best out of sight of the players, or nil. Racks off the game's walking
+-- map (like those upstairs with the Second Floor mod) have none: the cat only appears where it can walk (18.12.2026).
+local function place_near(rack)
   local middle, place = racks.position(rack), nil
   for _ = 1, 12 do
     local p = nav.random_place(middle, 1800)
@@ -56,7 +59,16 @@ function M.appear()
       if far then break end
     end
   end
-  place = place or racks.spots(rack)[1]
+  return place or nav.random_place(racks.spots(rack)[1], 100)
+end
+
+function M.appear()
+  local list, place = racks.targets(), nil   -- no running rack: no fun for a cat
+  for i = 1, math.min(#list, 6) do
+    place = place_near(list[i])
+    if place then break end
+  end
+  if not place then return false end
   pos, yaw, aim, route, face, hop = { x = place.x, y = place.y, z = place.z }, 0, 0, nil, nil, nil
   actor = look.create(pos)
   -- Other players see this same cat.
@@ -98,8 +110,19 @@ function M.wander()
   if points then walk(points, SPEED) end
 end
 
+-- Walks to a player standing at `at` (on the floor) and looks at them. Without a way there it goes straight, but
+-- only on its own floor. Returns whether it set off.
+function M.come_to(at)
+  local to = nav.random_place(at, 150) or at
+  local points, complete = nav.path(pos, to)
+  if points and complete then walk(points, HUNT_SPEED, at); return true end
+  if not same_floor(pos, to) then return false end
+  walk({ pos, to }, HUNT_SPEED, at)
+  return true
+end
+
 -- Picks a rack and sets off. Returns the rack, or nil when there is none. Without a way there, the cat goes straight
--- across the floor.
+-- across the floor, but never to a rack on another floor.
 function M.hunt()
   local list = racks.targets()
   for i = 1, math.min(#list, 6) do
@@ -109,8 +132,14 @@ function M.hunt()
       return list[i]
     end
   end
-  if list[1] then walk({ pos, racks.spots(list[1])[1] }, HUNT_SPEED, racks.position(list[1])) end
-  return list[1]
+  for _, rack in ipairs(list) do
+    local spot = racks.spots(rack)[1]
+    if spot and same_floor(pos, spot) then
+      walk({ pos, spot }, HUNT_SPEED, racks.position(rack))
+      return rack
+    end
+  end
+  return nil
 end
 
 M.can_strike = racks.can_strike
