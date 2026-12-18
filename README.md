@@ -18,16 +18,7 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 * Built for co-op, but not tested yet: the host runs the cat, everyone should see the same cat, and anyone should be able to pet it. Every player needs the mod
 * Settings for how often it shows up, how often it makes mischief, how long petting helps, whether it makes mischief at all, and an on/off switch
 
-The cat walks, sneaks up on its prey, sits down when it has nothing to do and takes naps. Its shape is made by `tools/make_cat.js` (`node tools/make_cat.js` writes `cat_model.lua`). A rigged and animated model can still replace it in phase 2.
-
-## Roadmap
-
-| Phase | What |
-|-------|------|
-| 1 | Cat logic with a simple cat: visits, switching racks off, petting, co-op sync, settings |
-| 2 | Real cat model with walk, sit and sleep animations (cooked .pak) |
-| 3 | Food and water bowls, maybe a cat bed, to keep the cat happy longer |
-| later | More mischief as an option: network outages, chewed cables that need replacing |
+The cat walks, sneaks up on its prey, sits down when it has nothing to do and takes naps. Its shape is made by `tools/make_cat.js` (`node tools/make_cat.js` writes `cat_model.lua`). A rigged and animated model may replace it later.
 
 ## Requirements
 
@@ -66,6 +57,11 @@ settings count.
 * Derp is not saved. After loading a save he is gone, and he comes back on his own. Racks he switched off stay off until
   you switch them on.
 * DataAI's comment is a subtitle only: her voice is recorded, so she can't say new lines.
+
+## Planned integrations
+
+- [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) by ModworksDCT. Not supported yet: later, Derp
+  should also wander through its outdoor yards and the office.
 
 ## Problems?
 
