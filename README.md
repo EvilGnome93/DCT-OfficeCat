@@ -60,8 +60,10 @@ settings count.
 
 ## Planned integrations
 
-- [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) by ModworksDCT. Not supported yet: later, Derp
-  should also wander through its outdoor yards and the office.
+Not supported yet. Later, Derp should also wander through:
+
+- the outdoor yards and the office of [Area Extension](https://github.com/ModworksDCT/DCT-AreaExtension) by ModworksDCT
+- the office room of [The Office](https://github.com/p0st21/DCT-TheOffice) by p0st21
 
 ## Problems?
 
