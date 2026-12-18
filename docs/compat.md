@@ -33,7 +33,7 @@ Ctrl+F10 calls Derp to you (host only). Added as a test key, kept for everyone (
 | Check | Result |
 |---|---|
 | Cables along wall shelves through walls (Area Extension, The Office) | Works |
-| Second floor | Wall shelves can not be placed on walls upstairs. Not our mod: the game or Second Floor. EvilGnome93 reports it to the Second Floor creator (TheBeepBoop). |
+| Second floor | Wall shelves can not be placed on walls upstairs. Cause: the game hangs wall shelves at fixed heights above the ground floor (`DCTCableSettings.WallShelfHeights`, 94/204 cm); upstairs the preview is under the floor. Moving the build grid, the wall boxes or the hall floor box did not help. **Fix written for Second Floor** (`wallheights.lua`, local branch `wall-items-upstairs` in a clone of TheBeepBoop/DCT-Second-Floor): while the player holds a wall shelf, sign or poster upstairs, the heights are raised by 4.25 m. Raising them always sent cables up through the ceiling (cables count from their own floor), so only while holding one. Checked: shelves, signs and posters place upstairs, cables follow shelves upstairs. Wall Shelf Fix now also works upstairs (own commit). |
 
 ## Poster
 
@@ -44,6 +44,10 @@ Ctrl+F10 calls Derp to you (host only). Added as a test key, kept for everyone (
 | Area Extension office, north and south walls | Window walls (glass from 1 to 2.4 m): no poster. Correct. |
 | The Office front wall, from inside the office | "Space is blocked". Nothing is in the way, physically or in the build records. Most likely the game's build grid: the cells under the hall's south wall (y -1930..-1900) stay taken, and a poster there reaches 1.2 cm into the row -1950..-1925. The game's own wall shelves can't go there either, so not ours. Could be fixed by The Office (front wall on the 25 cm grid). Accepted. |
 | Outside the datacenter | Not possible. Fine for EvilGnome93. |
-| Second floor | Nothing can be placed on walls upstairs (also not the game's own wall sign or wall shelves): Second Floor, still in beta. Not ours. |
+| Second floor | Nothing could be placed on walls upstairs: the wall sign hangs at its `MountHeight` (110 cm) above the ground floor. Fixed by the same Second Floor change (it raises the sign's `MountHeight` too). Checked: posters place upstairs. |
 
 Note: a bridge script that listed all parts of the new poster (K2_GetComponentsByClass with SceneComponent) most likely crashed the game (access violation, 18.12.2026 11:58). Don't scan the poster's parts like that again.
+
+## Key clash
+
+Second Floor binds Ctrl+F10 to a debug log mark (when its DebugLog setting is on, the default). Calling Derp with Ctrl+F10 also writes such a mark and shows its message. Harmless; open whether Derp gets another key.
