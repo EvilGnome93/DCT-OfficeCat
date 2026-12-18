@@ -12,9 +12,10 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 * While it is restless, it walks to a random running rack and switches it off
 * Pet the cat (interact key) to calm it down for a while
 * On-screen messages when the cat strikes or gets petted, and a reminder while the rack is still off
+* A panel at the bottom right lists the racks the cat switched off, until they are all on again. It hides while a menu is open
 * DataAI comments on it too (subtitle only, her voice is recorded)
 * Built for co-op, but not tested yet: the host runs the cat, everyone should see the same cat, and anyone should be able to pet it. Every player needs the mod
-* Settings for how often it shows up, how often it makes mischief, how long petting helps, and an on/off switch
+* Settings for how often it shows up, how often it makes mischief, how long petting helps, whether it makes mischief at all, and an on/off switch
 
 The cat walks, sneaks up on its prey, sits down when it has nothing to do and takes naps. Its shape is made by `tools/make_cat.js` (`node tools/make_cat.js` writes `cat_model.lua`). A rigged and animated model can still replace it in phase 2.
 

@@ -1,7 +1,7 @@
 -- What the cat wants. Plain Lua without any game objects, so it can be tested on its own.
 --
 -- The body does the moving: appear(), alive(), leave(), stop(), wander(), hunt() -> prey, can_strike(prey), arrived(),
--- strike(prey) -> name of the rack or nil, is_off(prey). say(key, name) shows a message.
+-- strike(prey) -> name of the rack or nil, is_off(prey). say(key, name, prey) shows a message.
 --
 -- Being happy goes through please(), with the number of minutes. Petting uses it; food and water can use it later.
 local Brain = {}
@@ -84,7 +84,7 @@ function Brain:follow_prey()
       self.off[#self.off + 1] = { prey = prey, name = name, at = self.now + REMIND, left = REMINDERS }
       self.strikes[#self.strikes + 1] = self.now
       self.mischief_at = self:mischief_time()
-      self.say("struck", name)
+      self.say("struck", name, prey)
     else
       self.mischief_at = self.now + TRY_AGAIN
     end

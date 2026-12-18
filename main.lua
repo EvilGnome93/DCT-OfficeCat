@@ -5,7 +5,7 @@
 -- racks.lua     the racks              look.lua   draws the cat
 -- nav.lua       ways across the floor  pose.lua   how it walks, sits and looks around (no game objects)
 -- voice.lua     what DataAI says       cat_model.lua  its shape, made by tools/make_cat.js
---                                      guest.lua  co-op guests
+-- corner.lua    racks still off        guest.lua  co-op guests
 local settings = require("settings")
 local texts = require("texts")
 local Brain = require("brain")
@@ -13,6 +13,7 @@ local body = require("body")
 local look = require("look")
 local guest = require("guest")
 local voice = require("voice")
+local corner = require("corner")
 
 local cfg = settings.read()
 texts.language = cfg.language
@@ -42,12 +43,17 @@ local function forget()
   brain, petted = nil, false
   body.forget()
   guest.forget()
+  corner.forget()
 end
 
 -- The cat's messages on the host. DataAI is an extra: when she fails, the cat goes on.
-local function say(key, name)
+local function say(key, name, rack)
   texts.say(key, name)
   if key ~= "struck" then return end
+  if rack then
+    local ok, e = pcall(corner.add, rack, name)
+    if not ok then DCT.warn("corner panel: %s", tostring(e)) end
+  end
   local ok, e = pcall(voice.say)
   if not ok then DCT.warn("DataAI could not say it: %s", tostring(e)) end
 end
@@ -94,6 +100,8 @@ every(500, "cat", function()
     clock = nil
     return
   end
+  local ok, e = pcall(corner.tick)       -- on its own: a problem with the panel never stops the cat
+  if not ok then DCT.warn("corner panel: %s", tostring(e)) end
   if who == "guest" then
     if brain then forget() end
     handle_petting()
@@ -137,6 +145,7 @@ DCT.export({
   brain = function() return brain end,
   body = body,
   say = say,
+  corner = corner,
   come = function() return brain and brain:come() end,
   hunt = function() return brain and brain.here and brain:hunt_now() end,
 })

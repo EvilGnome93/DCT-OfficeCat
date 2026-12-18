@@ -3,6 +3,7 @@
 local look = require("look")
 local racks = require("racks")
 local texts = require("texts")
+local corner = require("corner")
 
 local M = {}
 
@@ -54,7 +55,10 @@ function M.watch_racks()
     local key, on = rack:GetAddress(), rack.bPoweredOn == true
     if here and was_on[key] and not on then
       local p = racks.position(rack)
-      if (p.x - here.X) ^ 2 + (p.y - here.Y) ^ 2 < NEAR * NEAR then texts.say("struck", racks.name(rack)) end
+      if (p.x - here.X) ^ 2 + (p.y - here.Y) ^ 2 < NEAR * NEAR then
+        texts.say("struck", racks.name(rack))
+        corner.add(rack, racks.name(rack))
+      end
     end
     was_on[key] = on
   end
