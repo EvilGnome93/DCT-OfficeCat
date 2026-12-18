@@ -1,5 +1,4 @@
 -- For co-op guests: the host runs the cat. This finds the host's cat, dresses it and tells the player what it does.
--- NOT TESTED with a second player yet.
 local look = require("look")
 local racks = require("racks")
 local texts = require("texts")

@@ -6,7 +6,7 @@ A cat has moved into your datacenter. His name is Derp. He is cute. He is also a
 
 Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
-> Co-op has not been played with a second player yet. Please report problems in
+> Tested in co-op. Please report problems in
 > [Issues](https://github.com/EvilGnome93/DCT-OfficeCat/issues).
 
 ## What it does
@@ -18,7 +18,7 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 * On-screen messages when the cat strikes or gets petted
 * A panel at the bottom right lists the racks the cat switched off, until they are all on again. It hides while a menu is open
 * DataAI comments on it too (subtitle only, her voice is recorded)
-* Built for co-op, but not tested yet: the host runs the cat, everyone should see the same cat, and anyone should be able to pet it. Every player needs the mod
+* Works in co-op: the host runs the cat, everyone sees the same cat, and anyone can pet it. Every player needs the mod
 * Settings for how often it shows up, how often it makes mischief, how long petting helps, whether it makes mischief at all, and an on/off switch
 
 <img src="images/panel.png" width="400" alt="The panel at the bottom right: Switched off by Derp, Rack 03, Switch it on in the rack's menu.">
