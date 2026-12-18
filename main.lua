@@ -25,7 +25,7 @@ texts.language = cfg.language
 local brain = nil            -- only on the host
 local petted = false         -- set by the hooks, handled by the timer
 local pet_at = -10
-local called = false         -- Ctrl+F10 was pressed: the cat comes to you (host only)
+local called = false         -- Ctrl+F11 was pressed: the cat comes to you (host only)
 
 local function read_settings()
   cfg = settings.read()
@@ -95,8 +95,9 @@ local function handle_petting()
   end
 end
 
--- Ctrl+F10: calls the cat to you. Only the host has a cat to call.
-DCT.key("F10", { "CONTROL" }, function() called = true end)
+-- Ctrl+F11: calls the cat to you. Only the host has a cat to call. Not Ctrl+F10: Second Floor's debug mark uses it,
+-- and Ctrl+F6 to F9 belong to the ModKit (18.12.2026).
+DCT.key("F11", { "CONTROL" }, function() called = true end)
 
 local function handle_call()
   if not called then return end
