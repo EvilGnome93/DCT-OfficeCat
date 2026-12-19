@@ -4,7 +4,7 @@
 -- texts.lua     messages, en and nl    body.lua   walking and mischief, on the host
 -- racks.lua     the racks              look.lua   draws the cat
 -- nav.lua       ways across the floor  pose.lua   how it walks, sits and looks around (no game objects)
--- voice.lua     what DataAI says       cat_model.lua  its shape, made by tools/make_cat.js
+-- voice.lua     what DataAI says       cat_model.lua  its shape, made in Blender (tools/from_blend.py)
 -- corner.lua    racks still off        guest.lua  co-op guests
 -- sound.lua     the purr (sounds/)
 -- upstairs.lua  the Second Floor mod   floorgrid.lua  a walking map for upstairs (no game objects)
@@ -158,8 +158,9 @@ every(500, "cat", function()
 end)
 
 local moved_at = nil
-every(16, "walking", function()
-  if not brain then guest.tick(); return end
+-- Every frame: with 16 ms the timer missed 1 frame in 10 and the cat stuttered (19.12.2026).
+every(1, "walking", function()
+  if not brain then return end
   if not brain.here then moved_at = nil; return end
   local gs = DCT.game_state()
   if not gs then return end
@@ -168,6 +169,9 @@ every(16, "walking", function()
   moved_at = now
   if dt > 0 then body.tick(math.min(dt, 0.2)) end
 end)
+
+-- A guest gets the cat's places from the host, which come less often than its own frames.
+every(16, "guest", function() if not brain then guest.tick() end end)
 
 -- Measures the floor upstairs (Second Floor mod) a little at a time: only the host walks a cat.
 every(50, "upstairs", function()

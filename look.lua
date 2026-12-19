@@ -100,10 +100,10 @@ function M.animate(dt, cm, air)
   if not pose or not DCT.valid(parts.body) then return end
   local now, shut = pose:update(dt, cm, air)
   for name, p in pairs(now) do
-    parts[name]:K2_SetRelativeRotation({ Pitch = p[1], Yaw = p[2], Roll = 0 }, false, {}, true)
+    parts[name]:K2_SetRelativeRotation({ Pitch = p[1], Yaw = p[2], Roll = p[5] or 0 }, false, {}, true)
   end
   local b, h, neck = now.body, now.head, model.parts[2].pivot
-  parts.head:K2_SetRelativeLocation({ X = neck[1] + h[3], Y = neck[2], Z = neck[3] + h[4] }, false, {}, true)
+  parts.head:K2_SetRelativeLocation({ X = neck[1] + h[3], Y = neck[2] + (h[6] or 0), Z = neck[3] + h[4] }, false, {}, true)
   parts.body:K2_SetRelativeLocation({ X = b[3] / BALL, Y = 0, Z = b[4] / BALL }, false, {}, true)
   if shut ~= closed then
     closed = shut

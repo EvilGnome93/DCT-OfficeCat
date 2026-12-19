@@ -2,7 +2,8 @@
 
 A cat has moved into your datacenter. His name is Derp. He is cute. He is also a menace.
 
-<img src="images/derp.png" width="360" alt="Derp, an orange striped cat with green eyes, sitting on the datacenter floor">
+<img src="images/derp.png" height="260" alt="Derp, an orange striped cat, sitting on the datacenter floor">
+<img src="images/derp-sleeping.png" height="260" alt="Derp asleep on his side, legs stretched out">
 
 Every now and then a cat wanders in, walks up to one of your racks and steps on the power button. You switch the rack on again in its menu. Or you can try to keep the cat happy: walk up to it and pet it, and it will leave your racks alone for a while... until it gets bored again.
 
@@ -23,7 +24,7 @@ Every now and then a cat wanders in, walks up to one of your racks and steps on 
 
 <img src="images/panel.png" width="400" alt="The panel at the bottom right: Switched off by Derp, Rack 03, Switch it on in the rack's menu.">
 
-The cat walks, sneaks up on its prey, sits down when it has nothing to do and takes naps. Its shape is made by `tools/make_cat.js` (`node tools/make_cat.js` writes `cat_model.lua`). A rigged and animated model may replace it later.
+The cat walks, sneaks up on its prey, sits down when it has nothing to do and naps on its side. Its shape is made in Blender; `tools/from_blend.py` turns the Blender file into `cat_model.lua`. How it moves is worked out in code (`pose.lua`).
 
 ## Requirements
 

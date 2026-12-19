@@ -132,8 +132,9 @@ DCT.test("a cat with nothing to do sits down, then sleeps, and wakes up to walk"
   local pose = Pose.new()
   hold(pose, 6, 0); check.equal(pose.sitting, 1, "sits"); check.equal(pose:asleep(), false, "awake")
   local _, shut = hold(pose, 20, 0); check.equal(pose:asleep(), true, "sleeps"); check.equal(shut, true, "eyes closed")
+  check.near(hold(pose, 2, 0).body[5], 90, 0.1, "lies on its side")
   pose:please(); hold(pose, 1, 0); check.equal(pose:asleep(), true, "petting does not wake it")
-  hold(pose, 1, 110); check.equal(pose:asleep(), false, "woke up"); check.equal(pose.sitting, 0, "stands")
+  local up = hold(pose, 1, 110); check.equal(up.body[5], 0, "on its feet"); check.equal(pose:asleep(), false, "woke up"); check.equal(pose.sitting, 0, "stands")
   check.equal(pose.sneaking, 0, "walks"); hold(pose, 1, 170); check.equal(pose.sneaking, 1, "sneaks")
 end)
 
