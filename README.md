@@ -98,5 +98,9 @@ Thanks to [shinobiofgloom/datacenter-tycoon-mods](https://github.com/shinobiofgl
 
 ## License
 
-[MIT](LICENSE), except the purr sound (`sounds/purr.m4a`), which falls under the Pixabay Content License. This mod uses the
-DCT ModKit API; it changes no game files.
+All rights reserved, see [LICENSE](LICENSE). You're free to play with this mod and show it in videos and streams. Want to
+use its code, models or pictures, or upload it somewhere else? Just ask me first.
+The purr sound (`sounds/purr.m4a`) falls under the Pixabay Content License.
+Versions up to and including 1.1.1 were released under the MIT License and stay under it.
+
+This mod uses the DCT ModKit API; it changes no game files.
